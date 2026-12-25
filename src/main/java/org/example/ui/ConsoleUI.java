@@ -1,16 +1,19 @@
 
 package org.example.ui;
 
+import org.example.dao.UserDao;
 import org.example.model.User;
 import org.example.service.UserService;
 import org.example.service.UserServiceImpl;
+import org.example.utils.HibernateSessionFactoryUtil;
 
 import java.util.Scanner;
 import java.sql.Timestamp;
 
 public class ConsoleUI {
 
-    private final UserService userService = new UserServiceImpl();
+    private final UserDao userDao = new UserDao(HibernateSessionFactoryUtil.getSessionFactory());
+    private final UserService userService = new UserServiceImpl(userDao);
     private final Scanner scanner = new Scanner(System.in);
 
     public void start() {

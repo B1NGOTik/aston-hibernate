@@ -9,8 +9,18 @@ import org.hibernate.Transaction;
 
 public class UserDao {
 
-    private final SessionFactory sessionFactory =
-            HibernateSessionFactoryUtil.getSessionFactory();
+    private final SessionFactory sessionFactory;
+
+    public UserDao() {
+        this(HibernateSessionFactoryUtil.getSessionFactory());
+    }
+
+    public UserDao(SessionFactory sessionFactory) {
+        if (sessionFactory == null) {
+            throw new IllegalArgumentException("sessionFactory must not be null");
+        }
+        this.sessionFactory = sessionFactory;
+    }
 
     public User findById(Long userId) {
         try (Session session = sessionFactory.openSession()) {

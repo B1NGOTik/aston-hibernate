@@ -4,7 +4,11 @@ import org.example.dao.UserDao;
 import org.example.model.User;
 
 public class UserServiceImpl implements UserService {
-    private UserDao userDao = new UserDao();
+    private UserDao userDao;
+
+    public UserServiceImpl(UserDao userDao) {
+        this.userDao = userDao;
+    }
 
     @Override
     public User findUserById(Long userId) {
