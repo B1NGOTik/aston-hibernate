@@ -1,10 +1,11 @@
 package org.example.service;
 
-import org.example.model.User;
+import org.example.dto.UserDto;
+import org.example.dto.UserRequest;
 
 public interface UserService {
-    public User findUserById(Long id);
-    public void updateUser(User user);
-    public void removeUser(Long id);
-    public User saveUser(User user);
+    UserDto findUserById(Long id);
+    UserDto createUser(UserRequest request);
+    UserDto updateUser(Long id, UserRequest request);
+    void removeUser(Long id);
 }

@@ -1,10 +1,11 @@
 package org.example;
 
-import org.example.ui.ConsoleUI;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-public class Main{
+@SpringBootApplication
+public class Main {
     public static void main(String[] args) {
-        ConsoleUI consoleUI = new ConsoleUI();
-        consoleUI.start();
+        SpringApplication.run(Main.class, args);
     }
 }
