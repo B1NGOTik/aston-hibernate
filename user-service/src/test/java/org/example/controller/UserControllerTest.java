@@ -10,8 +10,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.mockito.ArgumentCaptor;
 
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -27,6 +34,7 @@ class UserControllerTest {
     @Autowired MockMvc mockMvc;
     @Autowired ObjectMapper objectMapper;
     @Autowired UserRepository userRepository;
+    @MockitoBean KafkaTemplate<String, String> kafkaTemplate;
 
     @BeforeEach
     void cleanDatabase() {
@@ -74,6 +82,17 @@ class UserControllerTest {
 
         mockMvc.perform(delete("/api/users/{id}", id)).andExpect(status().isNoContent());
         mockMvc.perform(get("/api/users/{id}", id)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void createAndDeletePublishLifecycleEvents() throws Exception {
+        long id = createUser();
+        mockMvc.perform(delete("/api/users/{id}", id)).andExpect(status().isNoContent());
+
+        ArgumentCaptor<String> payloads = ArgumentCaptor.forClass(String.class);
+        verify(kafkaTemplate, times(2)).send(eq("user-lifecycle-events"), eq("pavel@example.com"), payloads.capture());
+        assertEquals("CREATED", objectMapper.readTree(payloads.getAllValues().get(0)).get("operation").asString());
+        assertEquals("DELETED", objectMapper.readTree(payloads.getAllValues().get(1)).get("operation").asString());
     }
 
     @Test
